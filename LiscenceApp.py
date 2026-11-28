@@ -5,21 +5,23 @@ import string
 
 ALPHABET = string.ascii_letters + string.digits
 
-root = tk.Tk()
+licenses = []
 
+root = tk.Tk()
 root.title("Driver's Liscence DB")
 root.geometry("500x400")
 
 class DriverLicense:
-    def __init__(self, name, address, gender, height, eyes):
-        self.id = create_driverliscenceID()         
+    def __init__(self, name, address, gender, height, eyes, license_id=None, delivery_status=True):
+        self.id = license_id if license_id else create_driverliscenceID()
         self.name = name
-        self.delivery_status = True
+        self.delivery_status = delivery_status
         self.address = address
         self.gender = gender
         self.height = height
         self.eyes = eyes
-    
+        
+        
     def save(self, filename="licenses.txt"):
         with open(filename, "a") as f:
             f.write(f"{self.id},{self.name},{self.delivery_status},{self.address},"
@@ -29,18 +31,37 @@ class DriverLicense:
 
 
 def show_page(frame_to_show):
-  "hides all apps pages, then packs chosen one"
-  # add pages here
-  searchid_page.pack_forget()
-  deliveryOrder_page.pack_forget()
-  createid_page.pack_forget()
-  frame_to_show.pack(fill="both", expand=True, padx=20, pady=20)
-
-
+    searchid_page.pack_forget()
+    deliveryOrder_page.pack_forget()
+    createid_page.pack_forget()
+    frame_to_show.pack(fill="both", expand=True, padx=20, pady=20)
 
 def load_database():
-  pass  
-  
+    try:
+        with open("licenses.txt", "r") as f:
+            for line in f:
+                data = line.strip().split(",")
+
+                license_id = data[0]
+                name = data[1]
+                deliverystatus = data[2]
+                address = data[3]
+                gender = data[4]
+                height = data[5]
+                eyes = data[6]
+
+                if deliverystatus == "True":
+                    deliverystatus = True
+                else:
+                    deliverystatus = False
+
+                newLicense = DriverLicense(name, address, gender, height, eyes,
+                                          license_id, deliverystatus)
+
+                licenses.append(newLicense)
+
+    except FileNotFoundError:
+        pass
 def log_newuser():
   pass
 
@@ -68,24 +89,58 @@ def log_newuserinfo():
     gender = genderEntry.get()
     height = heightEntry.get()
     eyes = eyesEntry.get()
-
     newLicense = DriverLicense(name, address, gender, height, eyes)
     newLicense.save()
   
 
+
+
+def display_licenses():
+    for widget in searchid_page.winfo_children():
+        if widget not in [searchTitle, searchIdLabel, searchIdEntry]:
+            widget.destroy()
+
+    row = 3
+
+    for license in licenses:
+        licenseFrame = tk.Frame(searchid_page, bg="#F0F0F0")
+        licenseFrame.grid(row=row, column=0, pady=5, padx=5, sticky="ew")
+
+        tk.Label(licenseFrame, text=f"ID: {license.id}", bg="#F0F0F0").grid(row=0, column=0)
+        tk.Label(licenseFrame, text=f"Name: {license.name}", bg="#F0F0F0").grid(row=1, column=0)
+        tk.Label(licenseFrame, text=f"Address: {license.address}", bg="#F0F0F0").grid(row=2, column=0)
+        tk.Label(licenseFrame, text=f"Gender: {license.gender}", bg="#F0F0F0").grid(row=3, column=0)
+        tk.Label(licenseFrame, text=f"Height: {license.height}", bg="#F0F0F0").grid(row=4, column=0)
+        tk.Label(licenseFrame, text=f"Eyes: {license.eyes}", bg="#F0F0F0").grid(row=5, column=0)
+
+        tk.Button(licenseFrame, text="Edit").grid(row=0, column=1)
+
+        row += 1
+        
+        
+        
 searchid_page = tk.Frame(root)
 searchid_content = (searchid_page)
-label = tk.Label(searchid_content, text='Look Up License')
-label.grid(pady=5)
+searchTitle = tk.Label(searchid_page, text='Look Up License')
+searchTitle.grid(pady=5)
+
+searchIdLabel = tk.Label(searchid_page, text='Insert Id')
+searchIdLabel.grid()
+
+searchIdEntry = tk.Entry(searchid_page)
+searchIdEntry.grid()
+#===============================================================
+
 
 
 createid_page = tk.Frame(root)
 createid_content = (createid_page)
-label = tk.Label(createid_content, text='Create Drivers License')
-label.grid(pady=5)
+createTitle = tk.Label(createid_content, text='Create Drivers License')
+createTitle.grid(pady=5)
 
-nameLabel = tk.Label(createid_content,text ='Full Name')
+nameLabel = tk.Label(createid_content, text='Full Name')
 nameLabel.grid()
+
 nameEntry = tk.Entry(createid_content)
 nameEntry.grid()
 
@@ -120,14 +175,24 @@ label = tk.Label(deliveryOrder_content, text='Delivery Orders')
 label.grid(pady=5)
 
 
+load_database()
+show_page(searchid_page)
+display_licenses()
+
+
 main_menubar = tk.Menu(root)
 file_dropdown = tk.Menu(main_menubar, tearoff=0)
-file_dropdown.add_command(label="Search License", command=lambda:show_page(searchid_page))
+file_dropdown.add_command(
+    label="Search License",
+    command=lambda: (show_page(searchid_page), display_licenses())
+)
 file_dropdown.add_command(label="Create License", command=lambda:show_page(createid_page))
 file_dropdown.add_command(label="Delivery Orders", command=lambda:show_page(deliveryOrder_page))
 main_menubar.add_cascade(label="File", menu=file_dropdown)
 file_dropdown.add_command(label="Exit Program", command=root.quit)
 root.config(menu=main_menubar)
+
+
 
 root.mainloop()  
   
