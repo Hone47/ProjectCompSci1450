@@ -70,9 +70,24 @@ def load_database():
     except FileNotFoundError:
         pass
 
-def search_userbyID(user_id):
-  pass
+def search_userbyID():
+    user_id = searchIdEntry.get()
 
+    # Clear previous search results
+    for widget in resultsFrame.winfo_children():
+        widget.destroy()
+
+    for license in licenses:
+        if license.id == user_id:
+            tk.Label(resultsFrame, text=f"Name: {license.name}").grid()
+            tk.Label(resultsFrame, text=f"Address: {license.address}").grid()
+            tk.Label(resultsFrame, text=f"Gender: {license.gender}").grid()
+            tk.Label(resultsFrame, text=f"Height: {license.height}").grid()
+            tk.Label(resultsFrame, text=f"Eyes: {license.eyes}").grid()
+            return
+
+    messagebox.showerror("Error", "License not found")    
+    
 def search_deliveryOrder(user_id):
   pass
 
@@ -93,30 +108,7 @@ def log_newuserinfo():
   
 
 
-
-def display_licenses():
-  #this function creates labels of license objects
-    for widget in searchid_page.winfo_children():
-        if widget not in [searchTitle, searchIdLabel, searchIdEntry]:
-            widget.destroy()
-
-    row = 3
-
-    for license in licenses:
-        licenseFrame = tk.Frame(searchid_page, bg="#F0F0F0")
-        licenseFrame.grid(row=row, column=0, pady=5, padx=5, sticky="ew")
-
-        tk.Label(licenseFrame, text=f"ID: {license.id}", bg="#F0F0F0").grid(row=0, column=0)
-        tk.Label(licenseFrame, text=f"Name: {license.name}", bg="#F0F0F0").grid(row=1, column=0)
-        tk.Label(licenseFrame, text=f"Address: {license.address}", bg="#F0F0F0").grid(row=2, column=0)
-        tk.Label(licenseFrame, text=f"Gender: {license.gender}", bg="#F0F0F0").grid(row=3, column=0)
-        tk.Label(licenseFrame, text=f"Height: {license.height}", bg="#F0F0F0").grid(row=4, column=0)
-        tk.Label(licenseFrame, text=f"Eyes: {license.eyes}", bg="#F0F0F0").grid(row=5, column=0)
-
-        tk.Button(licenseFrame, text="Edit").grid(row=0, column=1)
-
-        row += 1
-        
+       
 #Search Id page
        
 searchid_page = tk.Frame(root)
@@ -129,6 +121,12 @@ searchIdLabel.grid()
 
 searchIdEntry = tk.Entry(searchid_page)
 searchIdEntry.grid()
+
+resultsFrame = tk.Frame(searchid_page)
+resultsFrame.grid()
+
+submitSearch = tk.Button(searchid_page, text="Search", command=search_userbyID)
+submitSearch.grid()
 #===============================================================
 
 #Create ID page
@@ -179,14 +177,13 @@ label.grid(pady=5)
 
 load_database()
 show_page(searchid_page)
-display_licenses()
 
 #main bar that shows up to select your page
 main_menubar = tk.Menu(root)
 file_dropdown = tk.Menu(main_menubar, tearoff=0)
 file_dropdown.add_command(
     label="Search License",
-    command=lambda: (show_page(searchid_page), display_licenses())
+    command=lambda: (show_page(searchid_page))
 )
 file_dropdown.add_command(label="Create License", command=lambda:show_page(createid_page))
 file_dropdown.add_command(label="Delivery Orders", command=lambda:show_page(deliveryOrder_page))
