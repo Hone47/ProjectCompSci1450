@@ -3,7 +3,6 @@ from tkinter import messagebox
 import secrets
 import string
 
-ALPHABET = string.ascii_letters + string.digits
 
 licenses = []
 
