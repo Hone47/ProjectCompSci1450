@@ -20,6 +20,7 @@ class DriverLicense:
         self.height = height
         self.eyes = eyes
 
+
 def show_page(frame_to_show):
   "hides all apps pages, then packs chosen one"
   # add pages here
@@ -34,10 +35,9 @@ def load_database():
   pass  
   
 def log_newuser():
-  
-
-def log_newuserinfo(user_id):
   pass
+
+
 
 def search_userbyID(user_id):
   pass
@@ -54,8 +54,22 @@ def search_deliveryOrder():
 def create_driverliscenceID():
     return f"{secrets.randbelow(10000):04d}"
 
+def save(self, filename="licenses.txt"):
+        with open(filename, "a") as f:
+            f.write(f"{self.id},{self.name},{self.issue_date},{self.address},"
+                    f"{self.gender},{self.height},{self.eyes}\n")
+            
 
+def log_newuserinfo():
+    name = nameEntry.get()
+    address = addressEntry.get()
+    gender = genderEntry.get()
+    height = heightEntry.get()
+    eyes = eyesEntry.get()
 
+    newLicense = DriverLicense(name, address, gender, height, eyes)
+    newLicense.save()
+  
 
 searchid_page = tk.Frame(root)
 searchid_content = (searchid_page)
