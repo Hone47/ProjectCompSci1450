@@ -11,14 +11,21 @@ root.title("Driver's Liscence DB")
 root.geometry("500x400")
 
 class DriverLicense:
-    def __init__(self, name, deliver_status, address, gender, height, eyes):
+    def __init__(self, name, address, gender, height, eyes):
         self.id = create_driverliscenceID()         
         self.name = name
-        self.delivery_status = deliver_status
+        self.delivery_status = True
         self.address = address
         self.gender = gender
         self.height = height
         self.eyes = eyes
+    
+    def save(self, filename="licenses.txt"):
+        with open(filename, "a") as f:
+            f.write(f"{self.id},{self.name},{self.delivery_status},{self.address},"
+                    f"{self.gender},{self.height},{self.eyes}\n")
+            
+
 
 
 def show_page(frame_to_show):
@@ -54,11 +61,6 @@ def search_deliveryOrder():
 def create_driverliscenceID():
     return f"{secrets.randbelow(10000):04d}"
 
-def save(self, filename="licenses.txt"):
-        with open(filename, "a") as f:
-            f.write(f"{self.id},{self.name},{self.issue_date},{self.address},"
-                    f"{self.gender},{self.height},{self.eyes}\n")
-            
 
 def log_newuserinfo():
     name = nameEntry.get()
