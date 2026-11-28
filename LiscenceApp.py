@@ -4,6 +4,9 @@ import secrets
 import string
 
 
+
+
+
 licenses = []
 
 root = tk.Tk()
@@ -25,7 +28,9 @@ class DriverLicense:
         with open(filename, "a") as f:
             f.write(f"{self.id},{self.name},{self.delivery_status},{self.address},"
                     f"{self.gender},{self.height},{self.eyes}\n")
-            
+    
+    def create_deliveryOrder(self):
+      self.delivery_status = True
 
 
 
@@ -69,8 +74,7 @@ def log_newuser():
 def search_userbyID(user_id):
   pass
 
-def create_deliveryOrder():
-  pass
+
 
 def delete_deliveryOrder():
   pass
@@ -79,10 +83,12 @@ def search_deliveryOrder():
   pass
 
 def create_driverliscenceID():
+   #ID 0-9999 format interger 4 characters wide and fill left spaces with zeros
     return f"{secrets.randbelow(10000):04d}"
 
 
 def log_newuserinfo():
+  #gather all the user info to be created into a License object
     name = nameEntry.get()
     address = addressEntry.get()
     gender = genderEntry.get()
@@ -95,6 +101,7 @@ def log_newuserinfo():
 
 
 def display_licenses():
+  #this function creates labels of license objects
     for widget in searchid_page.winfo_children():
         if widget not in [searchTitle, searchIdLabel, searchIdEntry]:
             widget.destroy()
@@ -116,8 +123,8 @@ def display_licenses():
 
         row += 1
         
-        
-        
+#Search Id page
+       
 searchid_page = tk.Frame(root)
 searchid_content = (searchid_page)
 searchTitle = tk.Label(searchid_page, text='Look Up License')
@@ -130,7 +137,7 @@ searchIdEntry = tk.Entry(searchid_page)
 searchIdEntry.grid()
 #===============================================================
 
-
+#Create ID page
 
 createid_page = tk.Frame(root)
 createid_content = (createid_page)
@@ -172,13 +179,15 @@ deliveryOrder_page  = tk.Frame(root)
 deliveryOrder_content = (deliveryOrder_page)
 label = tk.Label(deliveryOrder_content, text='Delivery Orders')
 label.grid(pady=5)
+#==================================
 
+#initial page/initial load/initial display
 
 load_database()
 show_page(searchid_page)
 display_licenses()
 
-
+#main bar that shows up to select your page
 main_menubar = tk.Menu(root)
 file_dropdown = tk.Menu(main_menubar, tearoff=0)
 file_dropdown.add_command(
