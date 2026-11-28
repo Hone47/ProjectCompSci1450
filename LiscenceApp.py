@@ -31,6 +31,9 @@ class DriverLicense:
     
     def create_deliveryOrder(self):
       self.delivery_status = True
+      
+    def delete_deliveryOrder(self):
+      self.delivery_status = False
 
 
 
@@ -66,20 +69,11 @@ def load_database():
 
     except FileNotFoundError:
         pass
-def log_newuser():
-  pass
-
-
 
 def search_userbyID(user_id):
   pass
 
-
-
-def delete_deliveryOrder():
-  pass
-
-def search_deliveryOrder():
+def search_deliveryOrder(user_id):
   pass
 
 def create_driverliscenceID():
