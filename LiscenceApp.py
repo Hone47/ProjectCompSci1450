@@ -20,9 +20,14 @@ class DriverLicense:
         
         
     def save(self, filename="licenses.txt"):
+      try:
         with open(filename, "a") as f:
             f.write(f"{self.id},{self.name},{self.delivery_status},{self.address},"
                     f"{self.gender},{self.height},{self.eyes}\n")
+            messagebox.showinfo("Sucess", "License Added")    
+
+      except Exception as e:
+        print("Error saving license:", e)
     
     def create_deliveryOrder(self):
       self.delivery_status = True
@@ -52,7 +57,7 @@ def confirm_edit(license):
             l.height = editHeightEntry.get()
             l.eyes = editEyesEntry.get()
     save_database()
-    show_page(searchid_page)
+   
     
 
 def edit_license(license):
@@ -142,15 +147,25 @@ def create_driverliscenceID():
     return f"{secrets.randbelow(10000):04d}"
 
 
-def log_newuserinfo():
-  #gather all the user info to be created into a License object
+def createNewLicense():
+    # Gather
     name = nameEntry.get()
     address = addressEntry.get()
     gender = genderEntry.get()
     height = heightEntry.get()
     eyes = eyesEntry.get()
+
     newLicense = DriverLicense(name, address, gender, height, eyes)
     newLicense.save()
+
+    # Clear 
+    nameEntry.delete(0, tk.END)
+    addressEntry.delete(0, tk.END)
+    genderEntry.delete(0, tk.END)
+    heightEntry.delete(0, tk.END)
+    eyesEntry.delete(0, tk.END)
+
+    show_page(createid_page)
   
 
 
@@ -249,7 +264,7 @@ eyesLabel.grid()
 eyesEntry = tk.Entry(createid_content)
 eyesEntry.grid()
 
-submit_newId =tk.Button(createid_content, command= log_newuserinfo, text="Submit", width=10)
+submit_newId =tk.Button(createid_content, command= createNewLicense, text="Submit", width=10)
 submit_newId.grid()
 
 
