@@ -3,7 +3,7 @@ from tkinter import messagebox
 import secrets
 
 licenses = []
-
+current_license = None
 root = tk.Tk()
 root.title("Driver's Liscence DB")
 root.geometry("500x400")
@@ -30,7 +30,10 @@ class DriverLicense:
     def delete_deliveryOrder(self):
       self.delivery_status = False
 
-
+def save_database():
+    with open("licenses.txt", "w") as f:
+        for license in licenses:
+            f.write(f"{license.id},{license.name},{license.delivery_status},{license.address},{license.gender},{license.height},{license.eyes}\n")
 
 def show_page(frame_to_show):
     searchid_page.pack_forget()
@@ -40,7 +43,21 @@ def show_page(frame_to_show):
     frame_to_show.pack(fill="both", expand=True, padx=20, pady=20)
 
 
+def confirm_edit(license):
+    for l in licenses:
+        if l.id == license.id:
+            l.name = editNameEntry.get()
+            l.address = editAddressEntry.get()
+            l.gender = editGenderEntry.get()
+            l.height = editHeightEntry.get()
+            l.eyes = editEyesEntry.get()
+    save_database()
+    show_page(searchid_page)
+    
+
 def edit_license(license):
+    global current_license
+    current_license = license
     show_page(edit_page)
 
     editNameEntry.delete(0, tk.END)
@@ -57,6 +74,9 @@ def edit_license(license):
 
     editEyesEntry.delete(0, tk.END)
     editEyesEntry.insert(0, license.eyes)
+    
+
+    
 
 
 
@@ -90,7 +110,7 @@ def load_database():
 def search_userbyID():
     user_id = searchIdEntry.get()
 
-    # Clear previous search results
+    # Clear previous search results otherwise lists will dupe
     for widget in resultsFrame.winfo_children():
         widget.destroy()
 
@@ -187,6 +207,8 @@ editEyesLabel.grid()
 editEyesEntry = tk.Entry(edit_page)
 editEyesEntry.grid()
 
+editBackButton = tk.Button(edit_page,text="Confirm Changes",command=lambda : confirm_edit(current_license))
+editBackButton.grid()
 editBackButton = tk.Button(edit_page, text="Back", command=lambda: show_page(searchid_page))
 editBackButton.grid()
 
