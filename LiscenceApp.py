@@ -36,7 +36,29 @@ def show_page(frame_to_show):
     searchid_page.pack_forget()
     deliveryOrder_page.pack_forget()
     createid_page.pack_forget()
+    edit_page.pack_forget()
     frame_to_show.pack(fill="both", expand=True, padx=20, pady=20)
+
+
+def edit_license(license):
+    show_page(edit_page)
+
+    editNameEntry.delete(0, tk.END)
+    editNameEntry.insert(0, license.name)
+
+    editAddressEntry.delete(0, tk.END)
+    editAddressEntry.insert(0, license.address)
+
+    editGenderEntry.delete(0, tk.END)
+    editGenderEntry.insert(0, license.gender)
+
+    editHeightEntry.delete(0, tk.END)
+    editHeightEntry.insert(0, license.height)
+
+    editEyesEntry.delete(0, tk.END)
+    editEyesEntry.insert(0, license.eyes)
+
+
 
 def load_database():
     try:
@@ -84,14 +106,13 @@ def search_userbyID():
             resHeight.grid()
             resEyes = tk.Label(resultsFrame, text=f"Eyes: {license.eyes}")
             resEyes.grid()
-            resButton = tk.Button(resultsFrame, text="Edit" ,command=lambda: edit_license(license))
+            resButton = tk.Button(resultsFrame, text="Edit", command=lambda: edit_license(license))
             resButton.grid()
             return
 
     messagebox.showerror("Error", "License not found")    
 
-def edit_license(liscense):
-  pass
+        
  
 def search_deliveryOrder(user_id):
   pass
@@ -113,7 +134,7 @@ def log_newuserinfo():
   
 
 
-       
+
 #Search Id page
        
 searchid_page = tk.Frame(root)
@@ -132,6 +153,42 @@ submitSearch.grid()
 resultsFrame = tk.Frame(searchid_page)
 resultsFrame.grid()
 
+#==============================================================
+
+# Edit page
+
+edit_page = tk.Frame(root)
+
+editTitle = tk.Label(edit_page, text="Edit Mode")
+editTitle.grid()
+
+editNameLabel = tk.Label(edit_page, text="Name")
+editNameLabel.grid()
+editNameEntry = tk.Entry(edit_page)
+editNameEntry.grid()
+
+editAddressLabel = tk.Label(edit_page, text="Address")
+editAddressLabel.grid()
+editAddressEntry = tk.Entry(edit_page)
+editAddressEntry.grid()
+
+editGenderLabel = tk.Label(edit_page, text="Gender")
+editGenderLabel.grid()
+editGenderEntry = tk.Entry(edit_page)
+editGenderEntry.grid()
+
+editHeightLabel = tk.Label(edit_page, text="Height")
+editHeightLabel.grid()
+editHeightEntry = tk.Entry(edit_page)
+editHeightEntry.grid()
+
+editEyesLabel = tk.Label(edit_page, text="Eyes")
+editEyesLabel.grid()
+editEyesEntry = tk.Entry(edit_page)
+editEyesEntry.grid()
+
+editBackButton = tk.Button(edit_page, text="Back", command=lambda: show_page(searchid_page))
+editBackButton.grid()
 
 #===============================================================
 
@@ -172,6 +229,9 @@ eyesEntry.grid()
 
 submit_newId =tk.Button(createid_content, command= log_newuserinfo, text="Submit", width=10)
 submit_newId.grid()
+
+
+#======================================
 
 deliveryOrder_page  = tk.Frame(root)
 deliveryOrder_content = (deliveryOrder_page)
