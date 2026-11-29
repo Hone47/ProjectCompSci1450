@@ -1,11 +1,6 @@
 import tkinter as tk
 from tkinter import messagebox
 import secrets
-import string
-
-
-
-
 
 licenses = []
 
@@ -79,15 +74,25 @@ def search_userbyID():
 
     for license in licenses:
         if license.id == user_id:
-            tk.Label(resultsFrame, text=f"Name: {license.name}").grid()
-            tk.Label(resultsFrame, text=f"Address: {license.address}").grid()
-            tk.Label(resultsFrame, text=f"Gender: {license.gender}").grid()
-            tk.Label(resultsFrame, text=f"Height: {license.height}").grid()
-            tk.Label(resultsFrame, text=f"Eyes: {license.eyes}").grid()
+            resLicense = tk.Label(resultsFrame, text=f"Name: {license.name}")
+            resLicense.grid()
+            resAddress = tk.Label(resultsFrame, text=f"Address: {license.address}")
+            resAddress.grid()
+            resGender = tk.Label(resultsFrame, text=f"Gender: {license.gender}")
+            resGender.grid()
+            resHeight = tk.Label(resultsFrame, text=f"Height: {license.height}")
+            resHeight.grid()
+            resEyes = tk.Label(resultsFrame, text=f"Eyes: {license.eyes}")
+            resEyes.grid()
+            resButton = tk.Button(resultsFrame, text="Edit" ,command=lambda: edit_license(license))
+            resButton.grid()
             return
 
     messagebox.showerror("Error", "License not found")    
-    
+
+def edit_license(liscense):
+  pass
+ 
 def search_deliveryOrder(user_id):
   pass
 
@@ -121,12 +126,13 @@ searchIdLabel.grid()
 
 searchIdEntry = tk.Entry(searchid_page)
 searchIdEntry.grid()
+submitSearch = tk.Button(searchid_page, text="Search", command=search_userbyID)
+submitSearch.grid() 
 
 resultsFrame = tk.Frame(searchid_page)
 resultsFrame.grid()
 
-submitSearch = tk.Button(searchid_page, text="Search", command=search_userbyID)
-submitSearch.grid()
+
 #===============================================================
 
 #Create ID page
