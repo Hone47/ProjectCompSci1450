@@ -79,11 +79,17 @@ def edit_license(license):
 
     editEyesEntry.delete(0, tk.END)
     editEyesEntry.insert(0, license.eyes)
-    
 
     
-
-
+def toggle_delivery_status(lic, refresh_callback=None):
+    if lic.delivery_status:
+        lic.delete_deliveryOrder()
+    else:
+        lic.create_deliveryOrder()
+    save_database()
+    if refresh_callback:
+        refresh_callback()
+    
 
 def load_database():
     try:
@@ -111,36 +117,74 @@ def load_database():
 
     except FileNotFoundError:
         pass
-
 def search_userbyID():
-    user_id = searchIdEntry.get()
+    user_id = searchIdEntry.get().strip()
 
-    # Clear previous search results otherwise lists will dupe
     for widget in resultsFrame.winfo_children():
         widget.destroy()
 
     for license in licenses:
         if license.id == user_id:
-            resLicense = tk.Label(resultsFrame, text=f"Name: {license.name}")
-            resLicense.grid()
-            resAddress = tk.Label(resultsFrame, text=f"Address: {license.address}")
-            resAddress.grid()
-            resGender = tk.Label(resultsFrame, text=f"Gender: {license.gender}")
-            resGender.grid()
-            resHeight = tk.Label(resultsFrame, text=f"Height: {license.height}")
-            resHeight.grid()
-            resEyes = tk.Label(resultsFrame, text=f"Eyes: {license.eyes}")
-            resEyes.grid()
-            resButton = tk.Button(resultsFrame, text="Edit", command=lambda: edit_license(license))
-            resButton.grid()
+            status_text = "Delivered (True)" if license.delivery_status else "Not Delivered (False)"
+            status_color = "green" if license.delivery_status else "red"
+
+            tk.Label(resultsFrame, text=f"Name: {license.name}").grid()
+            tk.Label(resultsFrame, text=f"Address: {license.address}").grid()
+            tk.Label(resultsFrame, text=f"Gender: {license.gender}").grid()
+            tk.Label(resultsFrame, text=f"Height: {license.height}").grid()
+            tk.Label(resultsFrame, text=f"Eyes: {license.eyes}").grid()
+            tk.Label(
+                resultsFrame,
+                text=f"Delivery Status: {status_text}",
+                fg=status_color,
+                font=("Arial", 10, "bold"),
+            ).grid()
+
+            toggle_label = "Mark as Not Delivered" if license.delivery_status else "Mark as Delivered"
+            tk.Button(
+                resultsFrame,
+                text=toggle_label,
+                command=lambda l=license: toggle_delivery_status(l, search_userbyID),
+            ).grid()
+
+            tk.Button(
+                resultsFrame,
+                text="Edit",
+                command=lambda l=license: edit_license(l)).grid()
             return
 
-    messagebox.showerror("Error", "License not found")    
-
+    messagebox.showerror("Error", "License not found")
         
  
-def search_deliveryOrder(user_id):
-  pass
+def search_deliveryOrder(user_id=None):
+    target_id = (user_id if user_id is not None else deliveryIdEntry.get()).strip()
+
+    for widget in deliveryResultsFrame.winfo_children():
+        widget.destroy()
+
+    for license in licenses:
+        if license.id == target_id:
+            status_text = "Delivered (True)" if license.delivery_status else "Not Delivered (False)"
+            status_color = "green" if license.delivery_status else "red"
+
+            tk.Label(deliveryResultsFrame, text=f"Name: {license.name}").grid()
+            tk.Label(deliveryResultsFrame, text=f"Address: {license.address}").grid()
+            tk.Label(
+                deliveryResultsFrame,
+                text=f"Delivery Status: {status_text}",
+                fg=status_color,
+                font=("Arial", 10, "bold"),
+            ).grid()
+
+            toggle_label = "Mark as Not Delivered" if license.delivery_status else "Mark as Delivered"
+            tk.Button(
+                deliveryResultsFrame,
+                text=toggle_label,
+                command=lambda l=license: toggle_delivery_status(l, search_deliveryOrder),
+            ).grid()
+            return
+
+    messagebox.showerror("Error", "License not found")
 
 def create_driverliscenceID():
    #ID 0-9999 format interger 4 characters wide and fill left spaces with zeros
@@ -156,7 +200,9 @@ def createNewLicense():
     eyes = eyesEntry.get()
 
     newLicense = DriverLicense(name, address, gender, height, eyes)
+    licenses.append(newLicense)
     newLicense.save()
+
 
     # Clear 
     nameEntry.delete(0, tk.END)
@@ -274,6 +320,14 @@ deliveryOrder_page  = tk.Frame(root)
 deliveryOrder_content = (deliveryOrder_page)
 label = tk.Label(deliveryOrder_content, text='Delivery Orders')
 label.grid(pady=5)
+
+tk.Label(deliveryOrder_content, text="Insert Id to Check Delivery").grid()
+deliveryIdEntry = tk.Entry(deliveryOrder_content)
+deliveryIdEntry.grid()
+tk.Button(deliveryOrder_content, text="Check Delivery", command=search_deliveryOrder).grid(pady=4)
+
+deliveryResultsFrame = tk.Frame(deliveryOrder_content)
+deliveryResultsFrame.grid(pady=6)
 #==================================
 
 #initial page/initial load/initial display
@@ -286,8 +340,7 @@ main_menubar = tk.Menu(root)
 file_dropdown = tk.Menu(main_menubar, tearoff=0)
 file_dropdown.add_command(
     label="Search License",
-    command=lambda: (show_page(searchid_page))
-)
+    command=lambda: show_page(searchid_page))
 file_dropdown.add_command(label="Create License", command=lambda:show_page(createid_page))
 file_dropdown.add_command(label="Delivery Orders", command=lambda:show_page(deliveryOrder_page))
 main_menubar.add_cascade(label="File", menu=file_dropdown)
@@ -295,8 +348,5 @@ file_dropdown.add_command(label="Exit Program", command=root.quit)
 root.config(menu=main_menubar)
 
 
-
-root.mainloop()  
-  
-
+root.mainloop()
 
