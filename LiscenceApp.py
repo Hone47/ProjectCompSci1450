@@ -125,7 +125,7 @@ def search_userbyID():
 
     for license in licenses:
         if license.id == user_id:
-            status_text = "Delivered (True)" if license.delivery_status else "Not Delivered (False)"
+            status_text = "Delivered" if license.delivery_status else "Not Delivered"
             status_color = "green" if license.delivery_status else "red"
 
             tk.Label(resultsFrame, text=f"Name: {license.name}").grid()
