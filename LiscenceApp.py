@@ -8,8 +8,9 @@ root = tk.Tk()
 root.title("Driver's Liscence DB")
 root.geometry("500x400")
 
+
 class DriverLicense:
-    def __init__(self, name, address, gender, height, eyes, license_id=None, delivery_status=True):
+    def __init__(self, name, address, gender, height, eyes, license_id=None, delivery_status=False):
         self.id = license_id if license_id else create_driverliscenceID()
         self.name = name
         self.delivery_status = delivery_status
@@ -30,7 +31,7 @@ class DriverLicense:
         print("Error saving license:", e)
     
     def create_deliveryOrder(self):
-      self.delivery_status = True
+      self.delivery_status = "Pending"
       
     def delete_deliveryOrder(self):
       self.delivery_status = False
@@ -89,6 +90,18 @@ def toggle_delivery_status(lic, refresh_callback=None):
     save_database()
     if refresh_callback:
         refresh_callback()
+
+
+def create_delivery_order(lic):
+    lic.create_deliveryOrder()
+    save_database()
+    search_userbyID()
+
+
+def complete_delivery_order(lic):
+    lic.delivery_status = "Completed"
+    save_database()
+    search_deliveryOrder(lic.id)
     
 
 def load_database():
@@ -96,27 +109,26 @@ def load_database():
         with open("licenses.txt", "r") as f:
             for line in f:
                 data = line.strip().split(",")
+                if len(data) < 7:
+                    continue
 
                 license_id = data[0]
                 name = data[1]
-                deliverystatus = data[2]
                 address = data[3]
                 gender = data[4]
                 height = data[5]
                 eyes = data[6]
 
-                if deliverystatus == "True":
-                    deliverystatus = True
-                else:
-                    deliverystatus = False
-
+                # Reset delivery status every time the code reruns
                 newLicense = DriverLicense(name, address, gender, height, eyes,
-                                          license_id, deliverystatus)
-
+                                           license_id, False)
                 licenses.append(newLicense)
+
+        save_database()
 
     except FileNotFoundError:
         pass
+
 def search_userbyID():
     user_id = searchIdEntry.get().strip()
 
@@ -125,27 +137,22 @@ def search_userbyID():
 
     for license in licenses:
         if license.id == user_id:
-            status_text = "Delivered" if license.delivery_status else "Not Delivered"
-            status_color = "green" if license.delivery_status else "red"
-
             tk.Label(resultsFrame, text=f"Name: {license.name}").grid()
             tk.Label(resultsFrame, text=f"Address: {license.address}").grid()
             tk.Label(resultsFrame, text=f"Gender: {license.gender}").grid()
             tk.Label(resultsFrame, text=f"Height: {license.height}").grid()
             tk.Label(resultsFrame, text=f"Eyes: {license.eyes}").grid()
-            tk.Label(
-                resultsFrame,
-                text=f"Delivery Status: {status_text}",
-                fg=status_color,
-                font=("Arial", 10, "bold"),
-            ).grid()
 
-            toggle_label = "Mark as Not Delivered" if license.delivery_status else "Mark as Delivered"
-            tk.Button(
-                resultsFrame,
-                text=toggle_label,
-                command=lambda l=license: toggle_delivery_status(l, search_userbyID),
-            ).grid()
+            if license.delivery_status == "Pending":
+                tk.Label(resultsFrame, text="Order in Progress").grid()
+            elif license.delivery_status == "Completed":
+                tk.Label(resultsFrame, text="Order Completed").grid()
+            else:
+                tk.Button(
+                    resultsFrame,
+                    text="Create Delivery",
+                    command=lambda l=license: create_delivery_order(l),
+                ).grid()
 
             tk.Button(
                 resultsFrame,
@@ -164,8 +171,15 @@ def search_deliveryOrder(user_id=None):
 
     for license in licenses:
         if license.id == target_id:
-            status_text = "Delivered (True)" if license.delivery_status else "Not Delivered (False)"
-            status_color = "green" if license.delivery_status else "red"
+            if license.delivery_status == "Pending":
+                status_text = "Order in Progress"
+                status_color = "orange"
+            elif license.delivery_status == "Completed":
+                status_text = "Completed"
+                status_color = "green"
+            else:
+                status_text = "No Order"
+                status_color = "red"
 
             tk.Label(deliveryResultsFrame, text=f"Name: {license.name}").grid()
             tk.Label(deliveryResultsFrame, text=f"Address: {license.address}").grid()
@@ -176,23 +190,21 @@ def search_deliveryOrder(user_id=None):
                 font=("Arial", 10, "bold"),
             ).grid()
 
-            toggle_label = "Mark as Not Delivered" if license.delivery_status else "Mark as Delivered"
-            tk.Button(
-                deliveryResultsFrame,
-                text=toggle_label,
-                command=lambda l=license: toggle_delivery_status(l, search_deliveryOrder),
-            ).grid()
+            if license.delivery_status == "Pending":
+                tk.Button(
+                    deliveryResultsFrame,
+                    text="Mark Complete",
+                    command=lambda l=license: complete_delivery_order(l),
+                ).grid()
             return
 
     messagebox.showerror("Error", "License not found")
 
 def create_driverliscenceID():
-   #ID 0-9999 format interger 4 characters wide and fill left spaces with zeros
     return f"{secrets.randbelow(10000):04d}"
 
 
 def createNewLicense():
-    # Gather
     name = nameEntry.get()
     address = addressEntry.get()
     gender = genderEntry.get()
@@ -204,7 +216,6 @@ def createNewLicense():
     newLicense.save()
 
 
-    # Clear 
     nameEntry.delete(0, tk.END)
     addressEntry.delete(0, tk.END)
     genderEntry.delete(0, tk.END)
